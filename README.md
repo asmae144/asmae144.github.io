@@ -10,18 +10,13 @@ Opening `dist/index.html` directly will not work, because the pages need a web a
 
 ## Put it online
 
-The site is made for **GitHub Pages**, free and without a bank card. GitHub builds it and puts it online by itself (`.github/workflows/publish.yml`): build command `npm run build`, output folder `dist`.
+Address: **https://asmae144.github.io**, on **GitHub Pages**, free and without a bank card.
 
-1. Create an account on github.com. The user name becomes the address: `https://user-name.github.io`
-2. Install GitHub Desktop (desktop.github.com) and sign in.
-3. File > Add local repository, choose this folder, then "create a repository" and Create repository.
-4. Publish repository. Name: `user-name.github.io`, exactly. Untick "Keep this code private".
-5. On github.com, in the repository: Settings > Pages > Source: **GitHub Actions**.
-6. Actions > Publish the site > Run workflow. The site is online when the mark turns green.
+GitHub builds the site and puts it online by itself (`.github/workflows/publish.yml`) each time the repository `asmae144/asmae144.github.io` changes: build command `npm run build`, output folder `dist`.
 
-To update the site: change the files, then in GitHub Desktop write a few words, Commit to main, Push origin.
+To update the site: change the files, then in GitHub Desktop write a few words, Commit to main, Push origin. It is online when the mark turns green in the Actions tab of the repository, after a few minutes.
 
-The site must sit at the root of its address, not in a subfolder (`https://user-name.github.io/portfolio/`): that is why the name in step 4 matters. The address is added to the canonical links, the link previews and the sitemap during publication.
+The site must sit at the root of its address, not in a subfolder (`https://asmae144.github.io/portfolio/`): the repository must keep the name `asmae144.github.io`, and its Settings > Pages > Source must stay on **GitHub Actions**. The address is added to the canonical links, the link previews and the sitemap during publication.
 
 On another host, copy the *contents* of `dist` to the root folder of the domain, after writing the address in `site.config.json` and running `npm run build`. The host must be able to send films in pieces (HTTP range requests), or they will not play on iPhone: Cloudflare Pages does not.
 
