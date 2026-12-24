@@ -1,0 +1,213 @@
+/* ---------- Four colours. They are written here and nowhere else in the styles. ---------- */
+:root {
+  --espresso: #1e100f; --ivory: #f6f3e4; --oxblood: #30050e; --bordeaux: #4d0c12;
+}
+
+/* ---------- Two themes: what each colour is for ---------- */
+/* Dark, the theme of the site. A film keeps it in both themes, like a dark room. */
+:root, .film {
+  --ground: var(--espresso);    /* every page */
+  --surface: var(--oxblood);    /* panels, menu, controls */
+  --ink: var(--ivory);          /* titles, active items, key icons */
+  --soft: rgba(246, 243, 228, 0.82);  /* what is read */
+  --mute: rgba(246, 243, 228, 0.64);  /* captions, dates, small labels */
+  --edge: var(--bordeaux);      /* edges of panels */
+  --rule: color-mix(in srgb, var(--ivory) 14%, var(--bordeaux));  /* lines between the rows of a list */
+  --line: color-mix(in srgb, var(--ivory) 35%, var(--bordeaux));  /* outlines of controls, scrollbar */
+  --fill: var(--bordeaux); --on-fill: var(--ivory);  /* hovers and active states, what is written on them */
+  --active: var(--ivory);       /* mark of what is active */
+  --cta: var(--ivory); --on-cta: var(--espresso);    /* main buttons, label of the pointer */
+  --ring: rgba(246, 243, 228, 0.25);  /* second outline of a main button on hover */
+  --focus: var(--ivory);
+  --dots: var(--ivory);         /* passages of dots, page transition */
+  --arch: var(--ivory);         /* outer line of the arch of the opening */
+  --tile: var(--oxblood); --lit: var(--bordeaux); --grid: var(--bordeaux);  /* ground of the opening: squares, lit squares, lines */
+  color-scheme: dark;
+}
+/* Light: ivory paper, oxblood ink. Panels and lines are bordeaux at low opacity. */
+[data-theme='light'] {
+  --ground: var(--ivory);
+  --surface: color-mix(in srgb, var(--bordeaux) 6%, var(--ivory));
+  --ink: var(--oxblood);
+  --soft: rgba(30, 16, 15, 0.84);
+  --mute: rgba(30, 16, 15, 0.68);
+  --edge: rgba(77, 12, 18, 0.26);
+  --rule: rgba(77, 12, 18, 0.22);
+  --line: rgba(77, 12, 18, 0.58);
+  --active: var(--oxblood);
+  --cta: var(--oxblood); --on-cta: var(--ivory);
+  --ring: rgba(77, 12, 18, 0.35);
+  --focus: var(--bordeaux);
+  --dots: var(--bordeaux);
+  --arch: var(--bordeaux);
+  --tile: rgba(77, 12, 18, 0.1); --lit: rgba(77, 12, 18, 0.26); --grid: rgba(77, 12, 18, 0.34);
+  color-scheme: light;
+}
+/* From one theme to the other, the whole page fades (lib/theme.ts); what moves on its own waits. */
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.22s; animation-timing-function: ease; }
+::view-transition { pointer-events: none; }
+[data-switch] *, [data-switch] *::before, [data-switch] *::after { transition: none !important; }
+/* Browsers that cannot do that: the grounds, the outlines and the signs fade. */
+[data-switch='plain'], [data-switch='plain'] *, [data-switch='plain'] *::before, [data-switch='plain'] *::after { transition: background-color 0.22s, border-color 0.22s, fill 0.22s, stroke 0.22s, box-shadow 0.22s !important; }
+
+:root {
+  --display: 'Unbounded Variable', 'Arial Black', system-ui, sans-serif;
+  --text: 'Inter Variable', system-ui, sans-serif;
+
+  /* Type scale */
+  --h1: clamp(1.75rem, 4.7vw, 4.25rem);
+  --h2: clamp(1.6rem, 3.5vw, 2.75rem);
+  --h3: clamp(1.125rem, 1.4vw, 1.25rem);
+  --p: 0.9375rem;     /* 15px */
+  --small: 0.875rem;  /* 14px */
+  --ui: 0.875rem;     /* menu and buttons, 14px */
+
+  --bar: 4.5rem;
+  --pad: clamp(1.15rem, 3.6vw, 3.75rem);
+  --gap: clamp(1rem, 2.2vw, 2.25rem);
+  --section: clamp(5rem, 10vw, 10rem);
+  --melt: clamp(5.5rem, 11vw, 10rem);
+  --ease: cubic-bezier(0.2, 0.75, 0.15, 1);
+  --shutter: cubic-bezier(0.7, 0, 0.15, 1);
+  scrollbar-color: var(--line) var(--ground);
+}
+/* Radius of the dots that fill a control on hover */
+@property --dot { syntax: '<length>'; inherits: false; initial-value: -1px; }
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { -webkit-text-size-adjust: 100%; background: var(--ground); color: var(--soft); }
+html.locked { overflow: hidden; }
+body { font: 400 var(--p) / 1.6 var(--text); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+.app { overflow-x: clip; }
+main { display: block; outline: none; }
+dialog { background: var(--ground); color: var(--soft); }
+img, video, svg, canvas { display: block; max-width: 100%; }
+img { height: auto; }
+a { color: inherit; -webkit-tap-highlight-color: transparent; }
+ul, ol { list-style: none; padding: 0; }
+dd { margin: 0; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+fieldset { border: 0; padding: 0; min-width: 0; }
+::selection { background: var(--ink); color: var(--ground); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+p { text-wrap: pretty; }
+
+/* ---------- Type: Unbounded Black for titles, Inter for everything that is read or pressed ---------- */
+h1, h2, h3, .title { font-family: var(--display); font-weight: 900; text-wrap: balance; }
+h1 { font-size: var(--h1); line-height: 1.04; letter-spacing: -0.035em; }
+h2, .title { font-size: var(--h2); line-height: 1.1; letter-spacing: -0.03em; }
+h3 { font-size: var(--h3); line-height: 1.25; letter-spacing: -0.015em; }
+.big { font-weight: 500; }
+.sr, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip:focus { position: fixed; z-index: 90; left: 1rem; top: 1rem; background: var(--cta); color: var(--on-cta); padding: 0.7em 1.1em; font-size: var(--ui); outline-color: var(--on-cta); outline-offset: -5px; }
+
+/* Titles, names, figures and signs in full ink; captions, dates and small labels muted; everything else in the soft ink of the page */
+h1, h2, h3, .title, .icon, .mark, .brand, .burger, .mini, .big-link, .foot-name, .menu-main, .curtain p,
+.hero-name, .hero-line, .hero-role, .mani p, .fan-name, .fan-more span:last-child, .big-reach .reach-v, .compose legend, .direct dt,
+.index-t, .disc-line, .next-t, .formula, .langs dt, .case-sub, .facts dd, .b-lead, .b-list dt, .b-credits dd, .noise-m b, .noise-s { color: var(--ink); }
+figcaption, .count, .path-w, .facts dt, .noise-src, .foot-end > p { color: var(--mute); }
+/* In a control that fills on hover, they change with the words. */
+.icon, .fan-name, .fan-more span:last-child, .big-reach .reach-v, .index-t, .next-t { transition: color 0.2s 0.1s; }
+
+/* ---------- Drawn signs: one line weight at every size ---------- */
+.mark { fill: currentColor; height: 1em; width: auto; flex: none; }
+.icon { width: 1.5em; height: 1.5em; flex: none; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round; }
+.icon path { vector-effect: non-scaling-stroke; }
+
+/* ---------- Visuals: always the original picture, with nothing over it ---------- */
+.cover { position: relative; display: block; overflow: hidden; }
+.cover img { width: 100%; }
+.cover > :is(img, video) { transition: scale 0.8s var(--ease); }
+.cover video { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.4s, scale 0.8s var(--ease); }
+.cover video.live { opacity: 1; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { :is(.card, .field, .screen, .feed > a, .next-p, .tunnel-in, .zoomable):hover .cover > :is(img, video) { scale: 1.04; } }
+
+/* First time on screen: two shutters slide apart from the middle, edged with two lines that leave with them. */
+html.js .cover[data-rv] > :is(img, video) { clip-path: inset(0); transition: clip-path 0.9s var(--shutter), scale 1s var(--ease); }
+html.js .cover[data-rv] > video { transition: clip-path 0.9s var(--shutter), scale 1s var(--ease), opacity 0.4s; }
+html.js .cover[data-rv]:not([data-in]) > :is(img, video) { clip-path: inset(0 50%); scale: 1.12; }
+html.js .cover[data-rv]::after { content: ''; position: absolute; inset: 0; border: solid var(--ink); border-width: 0 2px; opacity: 0; pointer-events: none; transition: transform 0.9s var(--shutter), opacity 0.25s 0.75s; }
+html.js .cover[data-rv]:not([data-in])::after { transform: scaleX(0); opacity: 1; }
+
+/* ---------- Passages between sections ---------- */
+.melt { position: relative; z-index: 1; height: 0; pointer-events: none; }
+.melt canvas { position: absolute; left: 0; width: 100%; height: var(--melt); max-width: none; }
+.melt-in canvas { bottom: 0; }
+.melt-out canvas { top: 0; }
+
+/* ---------- Titles rise line by line (lib/reveal.ts numbers the lines) ---------- */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.16em 0.06em 0.26em; margin: -0.16em -0.06em -0.26em; }
+.w > span { display: inline-block; }
+html.js .w > span { transition: transform 0.9s var(--ease) calc(var(--i, 0) * 130ms); }
+html.js .words:not([data-in]) .w > span { transform: translateY(125%); }
+
+/* ---------- Controls: on hover, dots grow until they fill the surface ---------- */
+.btn, .chip-b, .chip span, .tools button, .mini, .burger, .views button, .lb-bar button, .bar-nav a, .hero-nav a, .menu-d a, .fan a, .big-reach a, .index a, .next-d, .next-p {
+  --cell: 8px;
+  background-image: radial-gradient(circle at 50% 50%, var(--fill) calc(var(--dot) - 0.5px), transparent calc(var(--dot) + 0.2px)); background-size: var(--cell) var(--cell); background-position: 50% 50%;
+  transition: --dot 0.42s cubic-bezier(0.3, 0.1, 0.3, 1), color 0.2s 0.1s;
+}
+:is(.btn, .chip-b, .chip span, .tools button, .mini, .burger, .views button, .lb-bar button, .bar-nav a, .hero-nav a, .menu-d a):focus-visible { --dot: 6.2px; --ink: var(--on-fill); color: var(--on-fill); }
+@media (hover: hover) { :is(.btn, .chip-b, .chip span, .tools button, .mini, .burger, .views button, .lb-bar button, .bar-nav a, .hero-nav a, .menu-d a):hover { --dot: 6.2px; --ink: var(--on-fill); color: var(--on-fill); } }
+.chip-b, .chip span, .tools button, .mini, .burger, .views button { background-color: var(--surface); }
+/* Active states: filled and marked */
+:is(.chip-b, .tools button, .views button)[aria-pressed='true'], .chip input:checked + span, .bar-nav :is([aria-current], .near) { background-color: var(--fill); border-color: var(--active); --ink: var(--on-fill); color: var(--on-fill); }
+.views button[aria-pressed='true'], .bar-nav :is([aria-current], .near) { box-shadow: inset 0 -2px 0 var(--active); }
+
+.btn { display: inline-flex; align-items: center; gap: 0.6em; background-color: var(--cta); color: var(--on-cta); border: 1px solid var(--cta); padding: 0.95em 1.6em; text-decoration: none; font-weight: 600; font-size: var(--ui); line-height: 1.3; }
+/* A full button turns to bordeaux: on hover it gains a second outline, brighter with the keyboard. */
+.btn:not(.line) { box-shadow: 0 0 0 0 var(--ground), 0 0 0 0 var(--ring); transition: --dot 0.42s cubic-bezier(0.3, 0.1, 0.3, 1), color 0.2s 0.1s, border-color 0.2s 0.1s, box-shadow 0.3s var(--ease); }
+.btn:not(.line):is(:hover, :focus-visible) { border-color: var(--fill); box-shadow: 0 0 0 3px var(--ground), 0 0 0 5px var(--ring); outline: none; }
+.btn:not(.line):focus-visible { box-shadow: 0 0 0 3px var(--ground), 0 0 0 5px var(--focus); }
+.btn.line { background-color: transparent; border-color: var(--line); color: var(--ink); }
+.btn .icon { color: inherit; }
+.btn:active { transform: translateY(1px); }
+.btn .icon { width: 1.2em; height: 1.2em; }
+.btns { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+
+.head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--gap); align-items: end; justify-content: space-between; margin-bottom: clamp(2rem, 3.6vw, 3.4rem); }
+.head > :last-child { max-width: 30em; padding-bottom: 0.15em; }
+
+.big-link { display: inline-flex; align-items: center; gap: 0 0.5em; text-decoration: none; font: 900 var(--h2) / 1.1 var(--display); letter-spacing: -0.03em; }
+.big-link span { background: linear-gradient(var(--fill), var(--fill)) 0 100% / 100% 0.14em no-repeat; transition: background-size 0.35s var(--ease), color 0.15s 0.05s; padding: 0.06em 0.1em 0.14em; margin-left: -0.1em; }
+.big-link .icon { width: 0.95em; height: 0.95em; stroke-width: 3px; transition: transform 0.45s var(--ease); }
+.big-link:is(:hover, :focus-visible) span { background-size: 100% 100%; color: var(--on-fill); }
+.big-link:is(:hover, :focus-visible) .icon { transform: translateX(0.22em); }
+
+.views { display: inline-flex; border: 1px solid var(--line); }
+.views button { padding: 0 1.1rem; min-height: 2.75rem; font-size: var(--ui); font-weight: 500; }
+.views button + button { border-left: 1px solid var(--line); }
+
+/* Text links: the background rises from the line under the words. */
+.motion-toggle, .to-top, .seen a, .direct a, .case-k, .foot li a, .reach:not(.big-reach) a { padding-inline: 0.5rem; margin-inline: -0.5rem; background: linear-gradient(var(--fill), var(--fill)) 0 100% / 100% 0 no-repeat; transition: background-size 0.3s var(--ease), color 0.15s 0.04s; }
+:is(.motion-toggle, .to-top, .seen a, .direct a, .case-k, .foot li a, .reach:not(.big-reach) a):is(:hover, :focus-visible) { background-size: 100% 100%; --ink: var(--on-fill); color: var(--on-fill); }
+.motion-toggle, .to-top { display: inline-flex; align-items: center; gap: 0.6em; min-height: 2.75rem; font-size: var(--ui); text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 1px; }
+.motion-toggle svg { width: 0.75em; height: 0.75em; fill: currentColor; }
+@media (prefers-reduced-motion: reduce) { .motion-toggle { display: none; } }
+
+/* ---------- Card ---------- */
+.card { position: relative; }
+.card-tx { padding-top: 1rem; }
+.card h2, .card h3 { font-size: var(--h3); line-height: 1.25; letter-spacing: -0.015em; }
+.card a { text-decoration: none; }
+/* Hover: the title is filled. */
+:is(.card, .field, .profiles article, .s-screens li, .tunnel-in) :is(h2, h3) a { background: linear-gradient(var(--fill), var(--fill)) 0 100% / 100% 0 no-repeat; transition: background-size 0.32s var(--ease), color 0.15s 0.05s; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0.08em 0.22em 0.12em; margin-left: -0.22em; }
+:is(.card, .field, .profiles article, .s-screens li, .tunnel-in):is(:hover, :focus-within) :is(h2, h3) a, .s-screens .on h2 a { background-size: 100% 100%; color: var(--on-fill); }
+.stretch::after { content: ''; position: absolute; inset: 0; z-index: 2; }
+.stretch:focus-visible { outline: none; }
+.card:has(:focus-visible) .cover { outline: 2px solid var(--focus); outline-offset: 4px; }
+.card-d { display: flex; align-items: center; gap: 0.5em; margin-top: 0.45rem; font-size: var(--small); }
+.card-d .icon { width: 1.45em; height: 1.45em; }
+.card-s { margin-top: 0.35rem; max-width: 34em; font-size: var(--small); }
+
+/* ---------- LinkedIn, e-mail, WhatsApp ---------- */
+.reach a { display: inline-flex; align-items: center; gap: 0.7rem; min-height: 2.75rem; text-decoration: none; }
+.reach .icon { width: 1.35rem; height: 1.35rem; }
+.reach-v { overflow-wrap: anywhere; }
+
+@media (max-width: 760px) { .head { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; animation-duration: 0.01ms !important; animation-delay: 0s !important; }
+}

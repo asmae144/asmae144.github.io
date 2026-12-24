@@ -1,0 +1,7 @@
+node_modules
+.ssr
+*.log
+# Built by GitHub at each publication
+dist
+# Private notes
+docs

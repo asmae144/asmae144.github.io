@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!--meta-->
+    <link rel="icon" href="/icon-48.png" type="image/png" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // Dark or light, before anything is drawn. The site is dark until the visitor chooses (src/lib/theme.ts keeps the choice).
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.dataset.theme = 'light'
+          var m = document.querySelector('meta[name="theme-color"]')
+          if (m) m.content = m.dataset.light
+        }
+      } catch (e) {}
+    </script>
+    <script>
+      // Remembers the visitor's language on the home page, and prepares entrance animations.
+      // If the main script never starts, the "js" class is removed so that nothing stays hidden.
+      try { if (location.pathname === '/' && localStorage.getItem('lang') === 'en') location.replace('/en') } catch (e) {}
+      ;(function (h) {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+        h.classList.add('js')
+        try { if (!sessionStorage.getItem('seen')) h.classList.add('intro') } catch (e) {}
+        setTimeout(function () { if (!h.hasAttribute('data-ready')) h.classList.remove('js', 'intro') }, 6000)
+      })(document.documentElement)
+    </script>
+  </head>
+  <body>
+    <div id="root"><!--app--></div>
+    <script type="module" src="/src/entry-client.tsx"></script>
+  </body>
+</html>

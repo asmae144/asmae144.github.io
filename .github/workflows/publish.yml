@@ -1,0 +1,53 @@
+# Puts the site online on GitHub Pages, for free, each time the files change on GitHub.
+# Build command: npm run build. Folder put online: dist.
+name: Publish the site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      # Fails while Settings > Pages > Source is not "GitHub Actions": choose it, then run this again.
+      - id: pages
+        uses: actions/configure-pages@v6
+      - name: Check that the site sits at the root of its address
+        if: steps.pages.outputs.base_path != '' && steps.pages.outputs.base_path != '/'
+        run: |
+          echo "::error::Rename the repository to ${{ github.repository_owner }}.github.io (Settings > General > Repository name), then run this again."
+          exit 1
+      - run: npm ci
+      # The address of the site goes into the canonical links, the link previews and the sitemap.
+      - run: npm run build
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

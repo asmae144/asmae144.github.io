@@ -1,0 +1,270 @@
+/* ---------- Opening: the name across the page, one arch under it, a ground of squares ---------- */
+/* One measure rules it all: the side of a square, --sq. Eighteen squares between the margins: two for each discipline of the bar,
+   six for the arch, five for the text on each side. The small letters of the name are one square high, its two words stand one
+   square apart, on a line of the grid. The menu reads the same columns. */
+.hero, [data-page='home'] .bar-nav { --c: calc(var(--all) - 2 * var(--pad)); --sq: calc(var(--c) / 18); }
+.hero {
+  --all: 100cqw; --nav: 4.6rem; --tall: clamp(33rem, 100svh, 82rem); --stage: calc(var(--tall) - var(--nav));
+  /* The name: its size, then the line it stands on, just under the menu */
+  --f: calc(var(--c) / 10.35); --air: clamp(-0.5rem, (var(--tall) - 46rem) * 0.1, 1.5rem); --high: calc(var(--bar) + var(--air) + 0.86 * var(--f)); --base: calc(var(--high) + var(--shift, 0px));
+  /* The arch: how many squares it is wide, its left foot, its top, the margin between its outer line and the photo. Then the photo, larger in a higher arch: both shoulders stay in the frame. */
+  --n: 6; --aw: calc(var(--n) * var(--sq)); --ax: calc(50% - var(--aw) / 2); --ay: calc(var(--base) + 0.36 * var(--sq)); --t: calc(0.085 * var(--aw));
+  --pw: calc(var(--aw) + 1px - 2 * var(--t)); --ph: calc(var(--stage) - var(--ay) - var(--t)); --ih: calc(var(--pw) + 0.39 * var(--ph)); --iw: calc(var(--ih) * 0.80975);
+  /* The line the texts stand on; the badge: its size, its middle, never higher than the straight part of the outline */
+  --floor: calc(var(--stage) - 0.5 * var(--sq)); --d: clamp(6.4rem, min(var(--tall) * 0.166, var(--aw) * 0.38), 8.2rem); --half: max((var(--stage) - var(--base)) / 2, (var(--n) / 2 - 0.04) * var(--sq)); --mid: calc(var(--base) + var(--half));
+  position: relative; height: var(--tall); overflow: hidden; container-type: inline-size;
+}
+/* The rows of squares end on the bar: the name goes down a little when that is enough to get there. The texts and the badge stand on lines of the grid. */
+@supports (width: round(down, 5px, 2px)) {
+  .hero {
+    --room: calc(var(--stage) - var(--high)); --rest: calc(var(--room) - round(down, var(--room) + 0.1 * var(--sq), var(--sq))); --shift: min(var(--rest), max(0px, (0.35 * var(--sq) - var(--rest)) * 9999));
+    --floor: calc(var(--base) + round(down, var(--stage) - var(--base) - 0.5 * var(--sq), var(--sq))); --mid: calc(var(--base) + round(var(--half), var(--sq)));
+  }
+}
+/* The ground (components/Squares.tsx) */
+.hero-squares { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; }
+
+.hero-name { position: absolute; left: calc(var(--pad) + 0.003em); top: calc(var(--base) - 0.875em); font: 900 var(--f) / 1 var(--display); letter-spacing: -0.02em; word-spacing: 0.322em; white-space: nowrap; overflow: clip; overflow-clip-margin: 0.1em; }
+.hero-name > span { display: inline-block; }
+.hero-name i { display: inline-block; font-style: normal; text-align: center; }
+
+/* The arch, the photo and the badge keep their colours in both themes: ivory on bordeaux. */
+/* One arch in layers: an outer line, whose feet run on into the bar, two lines that come closer to the photo with the pointer, then the outline of the photo. The arch hides the squares behind it. */
+.hero-art { position: absolute; inset: 0 0 var(--nav); overflow: hidden; pointer-events: none; }
+.hero-arch, .hero-photo { position: absolute; bottom: 0; border-radius: 100vw 100vw 0 0; }
+.hero-arch { left: var(--ax); top: var(--ay); width: calc(var(--aw) + 1px); border: solid var(--arch); border-width: 1px 1px 0; background: var(--bordeaux); }
+.hero-arch i { --gap: calc(var(--t) * (0.45 + 0.23 * var(--near, 0)) - 1px); position: absolute; inset: var(--gap) var(--gap) 0; border: solid var(--ivory); border-width: 1px 1px 0; border-radius: inherit; }
+.hero-arch i + i { --gap: calc(var(--t) * (0.76 + 0.08 * var(--near, 0)) - 1px); }
+/* The photo. The middle of the face is on the axis of the arch; the photo keeps its proportions and its frame. */
+.hero-photo { left: calc(var(--ax) + var(--t)); top: calc(var(--ay) + var(--t)); width: var(--pw); overflow: hidden; background: var(--ivory); transition: background-color 0.45s ease; pointer-events: auto; touch-action: pan-y; user-select: none; -webkit-touch-callout: none; }
+.hero-photo > img { position: absolute; left: calc(50% - var(--iw) * 0.4896); top: max(var(--ph) * 0.08 - var(--ih) * 0.164, var(--ph) - var(--ih)); width: var(--iw); height: var(--ih); max-width: none; transition: opacity 0.4s ease; }
+/* Its outline: at rest it only shows along the jacket, on hover it is the inner line of the arch. */
+.hero-photo::after { content: ''; position: absolute; inset: 0; border: solid var(--ivory); border-width: 1px 1px 0; border-radius: inherit; pointer-events: none; transition: border-width 0s 0.45s; }
+
+/* On hover the inside of the arch turns to dark burgundy, then the photo turns into dots, at the same place: the circle shows the photo itself. */
+.hero-dots { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.35s ease, visibility 0s 0.35s; }
+.hero[data-on] .hero-photo { background: var(--oxblood); transition: background-color 0.3s ease; }
+.hero[data-on] .hero-photo::after { border-width: 2px 2px 0; transition: none; }
+.hero[data-on] .hero-photo > img { opacity: 0; transition: opacity 0.35s ease 0.12s; }
+.hero[data-on] .hero-dots { opacity: 1; visibility: visible; transition: opacity 0.45s ease 0.22s, visibility 0s; }
+.hero-ring { position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: 50%; overflow: hidden; visibility: hidden; pointer-events: none; background: var(--ivory); box-shadow: 0 0 0 3px var(--oxblood), 0 0 0 5px var(--ivory); will-change: transform; }
+.hero-ring img { max-width: none; will-change: transform; }
+
+/* The badge turns on the edge of the arch. */
+.hero-badge { position: absolute; left: calc(var(--ax) - var(--d) / 2); top: calc(var(--mid) - var(--d) / 2); width: var(--d); height: var(--d); border: 1px solid var(--ivory); border-radius: 50%; background: var(--oxblood); box-shadow: 0 0 0 0.5rem var(--ground); }
+.hero-badge > svg:not(.icon) { position: absolute; inset: -1px; width: var(--d); height: var(--d); fill: var(--ivory); }
+.hero-badge text { font: 600 13px var(--text); letter-spacing: 0.035em; }
+.hero-badge :is(.hero-pointer, .icon) { transition: opacity 0.25s ease, scale 0.45s var(--ease); }
+.hero-pointer { stroke: var(--ivory); stroke-linecap: round; }
+.hero-badge .icon { position: absolute; inset: 0; width: 30%; height: 30%; margin: auto; opacity: 0; scale: 0.5; color: var(--ivory); }
+.hero-badge[data-pick] .hero-pointer { opacity: 0; scale: 0.6; }
+.hero-badge[data-pick] .icon { opacity: 1; scale: 1; }
+.hero-turn { animation: hero-turn 28s linear infinite; }
+.hero-badge[data-still] .hero-turn { animation-play-state: paused; }
+@keyframes hero-turn { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .hero-turn { animation: none; } }
+
+/* The words, on the same line on both sides. Four lines of the sentence are two squares high. From far to near, the second sentence takes the weight of the first (components/Portrait.tsx). */
+.hero-line { position: absolute; left: var(--pad); bottom: calc(var(--tall) - var(--floor) - 0.125em); margin-left: -0.05em; font: 900 min(var(--sq) / 2, (var(--stage) - var(--base)) * 0.13) / 1 var(--display); letter-spacing: -0.025em; white-space: pre-line; }
+.hero-line span { display: block; }
+.hero-line span + span { font-weight: 300; }
+.hero-side { position: absolute; right: var(--pad); bottom: calc(var(--tall) - var(--floor)); width: calc(5 * var(--sq)); display: grid; justify-items: start; gap: 0.7rem; }
+.hero-side .btn { margin-top: 0.5rem; }
+.hero-role { margin-left: -0.05em; font: 900 calc(var(--sq) * 0.386) / 1.2 var(--display); letter-spacing: -0.015em; white-space: nowrap; }
+.hero-side .btn .icon { transition: transform 0.45s var(--ease); }
+.hero-side .btn:is(:hover, :focus-visible) .icon { transform: translateX(0.3em); }
+
+/* The bar: a sign above a name, in the middle of each cell. On hover the sign shows in the badge too. */
+.hero-nav { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: calc(var(--pad) + 2 * var(--sq)) repeat(7, calc(2 * var(--sq))) minmax(0, 1fr); height: var(--nav); border-top: 1px solid var(--edge); }
+.hero-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.45rem; text-decoration: none; white-space: nowrap; font-size: var(--ui); font-weight: 500; line-height: 1.2; }
+.hero-nav a + a { border-left: 1px solid var(--edge); }
+.hero-nav .icon { width: 1.35rem; height: 1.35rem; }
+.hero-nav a:focus-visible { outline-color: var(--on-fill); outline-offset: -5px; }
+
+/* The menu lies on the squares as long as the page is at its top; it gets its plain ground back with the first scroll. On this page its words stand on the columns. */
+html[data-ready] [data-page='home'] .bar { transition: background-color 0.2s; }
+html[data-ready] [data-page='home'] .bar:not(.scrolled) { background-color: transparent; }
+@media (min-width: 901px) {
+  [data-page='home'] .bar > .lang a, [data-page='home'] .bar > .theme { width: 2.5rem; }
+  [data-page='home'] .bar > .lang a::before, [data-page='home'] .bar > .theme::before, [data-page='home'] .bar > .theme::after { inset: 0.42rem 0.3rem; }
+  [data-page='home'] .bar > .lang a:focus-visible, [data-page='home'] .bar > .theme:focus-visible { outline-offset: 1px; }
+}
+@media (min-width: 1360px) {
+  [data-page='home'] .bar-nav { --all: 100%; position: absolute; right: calc(var(--pad) + var(--sq)); left: calc(100% - var(--pad) - 7 * var(--sq)); display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; pointer-events: none; }
+  [data-page='home'] .bar-nav a { justify-self: start; margin-left: -1.05rem; pointer-events: auto; }
+}
+
+/* On opening the arch rises, then the photo appears, the squares leave the arch in a wave, the letters come from the middle outwards, then the words and the badge. */
+html.js .hero-arch { animation: hero-rise 0.95s var(--ease) backwards; }
+html.js .hero-photo { animation: hero-rise 0.95s var(--ease) 0.08s backwards; }
+html.js .hero-photo > img { animation: hero-appear 0.7s ease 0.45s backwards; }
+html.js .hero-name i { animation: hero-letter 0.75s var(--ease) calc(0.5s + var(--i) * 80ms) backwards; }
+html.js :is(.hero-line, .hero-side) { animation: hero-appear 0.7s ease 1s backwards; }
+html.js .hero-nav a > * { animation: hero-appear 0.5s ease calc(0.85s + var(--i) * 40ms) backwards; }
+html.js .hero-badge { animation: hero-pop 0.6s var(--ease) 1.15s backwards; }
+@keyframes hero-rise { from { transform: translateY(102%); } }
+@keyframes hero-appear { from { opacity: 0; transform: translateY(1.4rem); } }
+@keyframes hero-letter { from { transform: translateY(125%); } }
+@keyframes hero-pop { from { opacity: 0; scale: 0.4; } }
+
+@media (max-width: 1180px) { .hero-nav a { font-size: 0.8125rem; } }
+/* Very wide and low windows: the arch gets narrower, so that it stays round. */
+@media (min-aspect-ratio: 14/5) { .hero { --n: 4; } }
+@media (max-width: 900px) { .hero { --air: 0.25rem; --d: 5.6rem; } }
+/* Upright screens and phones: nine squares across. The name, the arch, then the words, then the disciplines three by three. */
+@media (max-width: 799px), (max-aspect-ratio: 1/1) {
+  .hero {
+    --sq: calc(var(--all) / 9); --n: 5; --rows: 7; --air: 0.5rem; --base: var(--high); --stage: calc(var(--base) + var(--rows) * var(--sq)); --ay: calc(var(--base) + clamp(1rem, 0.36 * var(--sq), 2rem)); --t: max(1.2rem, 0.072 * var(--aw));
+    --d: clamp(5.4rem, var(--aw) * 0.27, 7.6rem); --mid: calc(var(--base) + round(var(--rows) / 2, 1) * var(--sq));
+    height: auto; display: grid; grid-template: auto minmax(calc(3 * var(--sq)), auto) auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--pad) * 1.5);
+  }
+  .hero-art { position: relative; inset: auto; grid-column: 1 / -1; height: var(--stage); }
+  .hero-arch { border-bottom-width: 1px; }
+  .hero-photo { bottom: 1px; }
+  .hero-badge { left: min(var(--ax) + var(--aw) - var(--d) / 2, 100% - var(--d) - 0.35rem); }
+  .hero-line, .hero-side { position: relative; inset: auto; width: auto; }
+  .hero-line { padding: 2rem 0 2rem var(--pad); font-size: calc((var(--c) / 2 - 0.75 * var(--pad)) / 9.95); line-height: 1.1; }
+  .hero-side { align-content: start; padding: 2rem var(--pad) 2rem 0; }
+  .hero-role { font-size: calc((var(--c) / 2 - 0.75 * var(--pad)) / 13.1); }
+  .hero-nav { position: relative; inset: auto; grid-column: 1 / -1; grid-template-columns: repeat(3, 1fr); height: auto; border-bottom: 1px solid var(--edge); }
+  .hero-nav a { height: var(--row, 4.6rem); font-size: var(--ui); }
+  .hero-nav a:nth-child(3n + 1) { border-left: 0; }
+  .hero-nav a:nth-child(n + 4) { border-top: 1px solid var(--edge); }
+}
+@supports (width: round(down, 5px, 2px)) { @media (max-width: 799px), (max-aspect-ratio: 1/1) { .hero { --row: round(up, 3.6rem, var(--sq)); } } }
+/* Phones held sideways: twelve squares across, a smaller arch */
+@media (max-width: 799px) and (min-aspect-ratio: 4/3) { .hero { --sq: calc(var(--all) / 12); --n: 4; --rows: 6; } }
+/* Phones: the arch takes seven squares; the name, the sentence and the role are all as wide as the page. */
+@media (max-width: 600px) and (max-aspect-ratio: 4/3) {
+  .hero { --n: 7; --rows: 10; display: block; }
+  .hero-line { padding: 2rem var(--pad) 0; font-size: calc(var(--c) / 9.95); }
+  .hero-side { padding: 1.6rem var(--pad) 2.6rem; }
+  .hero-role { font-size: calc(var(--c) / 13.1); }
+}
+
+/* ---------- Statement: the same sentence, printed twice ---------- */
+.mani { padding: calc(var(--section) * 1.1) var(--pad); }
+.mani p, .nf h1 { display: grid; isolation: isolate; }
+.mani p { font: 900 var(--h2) / 1.24 var(--display); letter-spacing: -0.03em; max-width: 25em; margin: 0 auto; text-wrap: balance; }
+.mani p > span, .nf h1 > span { grid-area: 1 / 1; }
+.mani-a { color: var(--ground); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; }
+/* The full copy keeps a margin around its letters, so that the outline never blurs them. */
+.mani-b { position: relative; z-index: 1; -webkit-text-stroke: 7px var(--ground); paint-order: stroke fill; }
+
+/* ---------- Selected work ---------- */
+.sel { padding: 0 var(--pad) calc(var(--melt) + 3rem); }
+.sel .head > :last-child { display: grid; gap: 0.2rem; justify-items: start; }
+.sel-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: clamp(3rem, 6vw, 6.5rem); align-items: start; }
+.sel-grid .card:nth-child(1) { grid-column: 1 / -1; margin: 0 calc(var(--pad) * -1); }
+.sel-grid .card:nth-child(1) .card-tx { padding-left: var(--pad); padding-right: var(--pad); }
+.sel-grid .card:nth-child(2) { grid-column: 1 / span 7; }
+.sel-grid .card:nth-child(3) { grid-column: 8 / -1; margin-top: 11vw; }
+.sel-grid .card:nth-child(4) { grid-column: 2 / span 4; }
+.sel-grid .card:nth-child(5) { grid-column: 6 / -1; align-self: end; }
+.sel-grid .card:nth-child(6) { grid-column: 1 / span 5; }
+.sel-grid .card:nth-child(7) { grid-column: 6 / -1; margin-top: 9vw; }
+.sel-grid .card:nth-child(8) { grid-column: 3 / -1; }
+.sel-grid .card:is(:nth-child(1), :nth-child(8)) h3 { font-size: var(--h2); line-height: 1.12; letter-spacing: -0.03em; }
+.sel .big-link { margin-top: clamp(3rem, 6vw, 6rem); }
+
+/* ---------- Nine disciplines ---------- */
+.nine { padding-top: clamp(2.5rem, 5vw, 5rem); }
+.nine .head { padding: 0 var(--pad); }
+.fan { display: flex; height: clamp(27rem, 68vh, 40rem); border: solid var(--edge); border-width: 1px 0; }
+.fan a { background-color: var(--surface); --cell: 20px; position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; text-decoration: none; transition: --dot 0.55s cubic-bezier(0.3, 0.1, 0.3, 1), flex-grow 0.6s var(--ease), color 0.2s 0.14s; }
+.fan a + a { border-left: 1px solid var(--edge); }
+.fan a:is(:hover, :focus-visible) { --dot: 15px; flex-grow: 4.2; outline: none; --ink: var(--on-fill); color: var(--on-fill); }
+.fan a:focus-visible { outline: 2px solid var(--on-fill); outline-offset: -6px; }
+.fan .icon { position: absolute; left: 1.2rem; bottom: 1.4rem; width: clamp(1.9rem, 2.6vw, 2.6rem); height: auto; aspect-ratio: 1; transition: width 0.6s var(--ease), color 0.2s 0.14s; }
+.fan a:is(:hover, :focus-visible) .icon { width: clamp(5rem, 9vw, 9rem); stroke-width: 2px; }
+.fan-name { position: absolute; left: 1rem; top: 1.4rem; writing-mode: vertical-rl; text-orientation: sideways; font: 900 var(--h3) / 1.2 var(--display); letter-spacing: -0.015em; white-space: nowrap; }
+.fan-more { position: absolute; left: 3.6rem; top: 1.5rem; width: 17em; display: grid; gap: 0.5rem; opacity: 0; transition: opacity 0.12s; }
+.fan-more span:last-child { font-weight: 700; }
+.fan a:is(:hover, :focus-visible) .fan-more { opacity: 1; transition: opacity 0.35s 0.22s; }
+@media (max-width: 900px) {
+  .fan { flex-direction: column; height: auto; }
+  .fan a { flex: none; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.15rem 1.2rem; padding: 1.1rem var(--pad); }
+  .fan a + a { border-left: 0; border-top: 1px solid var(--edge); }
+  .fan .icon, .fan a:is(:hover, :focus-visible) .icon { position: relative; left: auto; bottom: auto; width: 2.2rem; grid-area: 1 / 1 / span 2; stroke-width: 1.5px; }
+  .fan-name { position: relative; left: auto; top: auto; writing-mode: horizontal-tb; white-space: normal; }
+  .fan-more { position: relative; left: auto; top: auto; width: auto; opacity: 1; gap: 0; font-size: var(--small); }
+}
+
+/* ---------- About teaser ---------- */
+.teaser { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 7vw, 8rem); align-items: center; padding: calc(var(--melt) + 3rem) var(--pad) var(--section); }
+.teaser > div:last-child { display: grid; gap: 1.2rem; max-width: 36rem; }
+.teaser .btns { margin-top: 0.6rem; }
+.photo { width: 100%; max-width: 29rem; justify-self: end; }
+@media (max-width: 760px) { .teaser { grid-template-columns: 1fr; } .photo { justify-self: center; width: 84%; } }
+
+/* ---------- Skills ---------- */
+.skills { padding: 0 var(--pad) calc(var(--melt) + 3rem); }
+.about ~ .skills { padding-bottom: var(--section); }
+.skills-in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 7rem); }
+.skills .head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 7rem); }
+.skills-list li { border-top: 1px solid var(--rule); background: linear-gradient(var(--fill), var(--fill)) 0 100% / 100% 0 no-repeat; transition: background-size 0.35s var(--ease), color 0.18s 0.05s; }
+.skills-list li:last-child { border-bottom: 1px solid var(--rule); }
+.skills-list button { width: 100%; padding: 1rem 0; font: 900 var(--h3) / 1.3 var(--display); letter-spacing: -0.015em; transition: padding 0.35s var(--ease); }
+.skills-list li:is(.on, :hover) { background-size: 100% 100%; color: var(--on-fill); }
+.skills-list .on { border-top-color: var(--active); }
+.skills-list li:is(.on, :hover) button { padding-left: 1.3rem; }
+.skills-list button:focus-visible { outline-color: currentColor; outline-offset: -6px; }
+.skills-list p { max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.4s var(--ease), opacity 0.3s; }
+.skills-list .on p { max-height: 6rem; opacity: 1; padding: 0 1.3rem 1.1rem; }
+.skills-side { position: sticky; top: 6.5rem; align-self: start; display: grid; gap: 1rem; min-height: 24rem; align-content: start; }
+.tools { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tools button { padding: 0 1.05em; min-height: 2.6rem; font-size: var(--ui); font-weight: 500; border: 1px solid var(--line); }
+.seen { display: grid; justify-items: start; margin-top: 0.5rem; }
+.seen a { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; text-underline-offset: 0.35em; text-decoration-thickness: 1px; }
+.seen .icon { width: 1.5rem; height: 1.5rem; }
+@media (max-width: 860px) { .skills-in, .skills .head { grid-template-columns: 1fr; } .skills-side { position: static; min-height: 0; } }
+
+/* ---------- Contact ---------- */
+.contact { padding: clamp(2.5rem, 5vw, 5rem) var(--pad) var(--section); position: relative; }
+main > .contact:only-child { padding-top: clamp(7.5rem, 12vw, 10rem); }
+.contact :is(h1, h2) { font-size: var(--h1); line-height: 1.04; letter-spacing: -0.035em; max-width: 13em; }
+.contact > .big { max-width: 36em; margin: 1.2rem 0 clamp(2rem, 4vw, 3.4rem); }
+.big-reach { border-bottom: 1px solid var(--rule); }
+.big-reach a { --cell: 16px; display: grid; grid-template-columns: 2.2rem minmax(9rem, 4fr) minmax(0, 8fr) 1.6rem; gap: 0.2rem 1.2rem; padding: 1.15rem 0; border-top: 1px solid var(--rule); transition: --dot 0.45s cubic-bezier(0.3, 0.1, 0.3, 1), padding 0.45s var(--ease), color 0.2s 0.12s; }
+.big-reach a:is(:hover, :focus-visible) { --dot: 12px; padding-left: 1.4rem; padding-right: 1.4rem; --ink: var(--on-fill); color: var(--on-fill); }
+.big-reach .icon { width: 1.8rem; height: 1.8rem; }
+.big-reach .reach-v { font-weight: 600; font-size: var(--h3); line-height: 1.3; letter-spacing: -0.01em; justify-self: start; }
+.big-reach .reach-go { width: 1.4rem; height: 1.4rem; justify-self: end; }
+.compose { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem clamp(2rem, 5vw, 6rem); align-items: start; margin-top: clamp(2.6rem, 5vw, 4.5rem); }
+.compose legend { font-weight: 700; margin-bottom: 0.8rem; padding: 0; }
+.compose fieldset { grid-column: 1; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip span { display: inline-flex; align-items: center; gap: 0.55em; padding: 0 1.05em; min-height: 2.75rem; font-size: var(--ui); font-weight: 500; border: 1px solid var(--line); cursor: pointer; }
+.chip .icon, .chip-b .icon { width: 1.45em; height: 1.45em; }
+.chip input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 3px; }
+.letter { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; background: var(--surface); border: 1px solid var(--edge); padding: clamp(1.4rem, 2.4vw, 2.2rem); display: flex; flex-direction: column; align-items: start; gap: 0.8rem; min-height: 14.5rem; }
+.letter .btn { margin-top: auto; }
+.direct { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 1.6rem var(--gap); margin-top: clamp(2.4rem, 4vw, 3.6rem); padding-top: 1.4rem; border-top: 1px solid var(--rule); }
+.direct dt { font-weight: 700; margin-bottom: 0.3rem; }
+.direct dd { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.6rem; }
+.direct a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; text-underline-offset: 0.35em; text-decoration-thickness: 1px; }
+.direct .icon { width: 1.25rem; height: 1.25rem; }
+.mini { padding: 0 1.1em; min-height: 2.75rem; border: 1px solid var(--line); font-size: var(--ui); font-weight: 600; }
+.direct [role='status'] { font-weight: 600; }
+@media (max-width: 1100px) { .direct { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 860px) { .compose { grid-template-columns: 1fr; } .letter { grid-column: 1; grid-row: auto; } }
+@media (max-width: 700px) {
+  .big-reach a { grid-template-columns: 2.2rem minmax(0, 1fr) 1.4rem; padding: 1rem 0; }
+  .big-reach a > .icon:first-child { grid-row: 1 / span 2; align-self: center; }
+  .big-reach .reach-k { grid-column: 2; font-size: var(--small); } .big-reach .reach-v { grid-area: 2 / 2; }
+  .big-reach .reach-go { grid-area: 1 / 3 / span 2; align-self: center; }
+}
+@media (max-width: 560px) { .direct { grid-template-columns: 1fr; } }
+
+@media (max-width: 760px) {
+  .sel-grid { grid-template-columns: 1fr; }
+  .sel-grid .card:nth-child(n + 2) { grid-column: 1; margin-top: 0; }
+  .sel-grid .card:nth-child(4) { width: 72%; }
+  .sel-grid .card:nth-child(6) { width: 84%; justify-self: end; }
+}
+
+/* ---------- 404 ---------- */
+.nf { min-height: 92svh; padding: clamp(8rem, 18vh, 14rem) var(--pad) 4rem; display: grid; gap: 1.4rem; align-content: center; }
+.nf .mani-a { transform: translate(-0.06em, 0.05em); }
+.nf .big { max-width: 28em; }

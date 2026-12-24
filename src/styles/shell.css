@@ -1,0 +1,86 @@
+/* ---------- Header: plain, opaque, always in place ---------- */
+.bar { --between: clamp(0.8rem, 1.6vw, 1.8rem); position: fixed; z-index: 40; inset: 0 0 auto; display: flex; align-items: center; gap: var(--between); height: var(--bar); padding: 0 var(--pad); background: var(--ground); color: var(--soft); font-size: var(--ui); }
+/* Once the page scrolls, the bar closes with a line. */
+.bar::after { content: ''; position: absolute; inset: auto 0 0; height: 1px; background: var(--edge); transform: scaleX(0); transform-origin: left; transition: transform 0.6s var(--ease); }
+.bar.scrolled::after { transform: none; }
+.brand { display: flex; align-items: center; gap: 0.8rem; margin-right: auto; min-height: 2.75rem; text-decoration: none; font-weight: 600; }
+.brand .mark { height: 1.9rem; }
+.brand span { transition: opacity 0.4s; }
+/* The name is already written across the opening of the home page. */
+[data-page='home'] .bar:not(.past) .brand span { opacity: 0; }
+.bar-nav { display: flex; gap: 0.25rem; }
+.bar-nav a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 1.05rem; text-decoration: none; font-weight: 500; }
+.lang { display: flex; align-items: center; margin-right: -0.4rem; }
+.bar .lang { margin-right: 0; }
+.lang a, .theme { position: relative; isolation: isolate; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; text-decoration: none; font-size: 0.8125rem; font-weight: 600; line-height: 1; transition: color 0.2s; }
+:is(.lang a, .theme)::before { content: ''; position: absolute; z-index: -1; inset: 0.3rem; border-radius: 50%; background: var(--fill); scale: 0; transition: scale 0.35s var(--ease); }
+:is(.lang a, .theme):is([aria-current], :focus-visible) { --ink: var(--on-fill); color: var(--on-fill); }
+.lang a[aria-current]::before { box-shadow: inset 0 0 0 1px var(--active); }
+:is(.lang a, .theme):is([aria-current], :focus-visible)::before { scale: 1; }
+@media (hover: hover) { :is(.lang a, .theme):hover { --ink: var(--on-fill); color: var(--on-fill); } :is(.lang a, .theme):hover::before { scale: 1; } }
+/* Light or dark: the sign of the theme that a press brings, in a ring of the size of the active language */
+.theme { flex: none; margin: 0 -0.3rem 0 calc(var(--between) * -1); }
+.theme::after { content: ''; position: absolute; inset: 0.3rem; border-radius: 50%; border: 1px solid var(--line); }
+.theme .icon { grid-area: 1 / 1; width: 1.15rem; height: 1.15rem; }
+[data-theme='light'] .theme .icon:first-child, :root:not([data-theme='light']) .theme .icon:last-child { visibility: hidden; }
+.burger { display: none; padding: 0 1.1rem; height: 2.75rem; font-size: var(--ui); font-weight: 600; border: 1px solid var(--line); }
+
+/* ---------- Menu (small screens) ---------- */
+.menu { background: var(--surface); width: 100%; max-width: none; height: 100dvh; max-height: none; border: 0; padding: 0.875rem var(--pad) 1.4rem; overflow-y: auto; }
+.menu[open] { display: flex; flex-direction: column; gap: 1.5rem; animation: menu 0.5s var(--ease); }
+@keyframes menu { from { clip-path: circle(0 at 88% 2.2rem); } to { clip-path: circle(150% at 88% 2.2rem); } }
+.menu::backdrop { background: none; }
+.menu-top { display: flex; align-items: center; gap: var(--between); }
+.menu .burger { display: block; }
+.menu-main { display: grid; gap: 0.1rem; }
+.menu-main a { justify-self: start; font: 900 clamp(1.75rem, 8.6vw, 2.75rem) / 1.42 var(--display); letter-spacing: -0.035em; text-decoration: none; padding: 0 0.2em; margin-left: -0.2em; }
+.menu-main a:is([aria-current], :focus-visible) { background: var(--fill); color: var(--on-fill); }
+.menu-main a[aria-current] { box-shadow: inset 0 -3px 0 var(--active); }
+.menu-d { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--rule); border-width: 1px 0 0 1px; }
+.menu-d a { border: 1px solid var(--rule); border-width: 0 1px 1px 0; padding: 0.75rem 0.7rem; text-decoration: none; display: grid; gap: 0.5rem; line-height: 1.2; font-size: var(--ui); }
+.menu-d a[aria-current] { background-color: var(--fill); box-shadow: inset 0 0 0 1px var(--active); --ink: var(--on-fill); color: var(--on-fill); }
+.menu-d .icon { width: 1.5rem; height: 1.5rem; }
+.menu .reach { margin-top: auto; }
+
+/* ---------- Footer ---------- */
+.foot { padding: clamp(3rem, 6vw, 5.5rem) var(--pad) 1.4rem; position: relative; font-size: var(--small); }
+.foot:not(.after) { border-top: 1px solid var(--edge); }
+.foot.after { padding-top: 0; }
+.foot.after .melt { margin: 0 calc(var(--pad) * -1); }
+.foot.after .foot-top { padding-top: calc(var(--melt) + 2.5rem); }
+.foot a { text-decoration: none; }
+.foot li a { display: inline-flex; align-items: center; gap: 0.7rem; padding-block: 0.24rem; }
+.foot-top { display: grid; grid-template-columns: 1.5fr 0.7fr 1.6fr 1.3fr; gap: 2.8rem var(--gap); }
+.foot .foot-id .mark { height: 3.9rem; margin-bottom: 1.5rem; }
+.foot-name { font: 900 var(--h3) / 1.2 var(--display); letter-spacing: -0.015em; margin-bottom: 0.3rem; }
+.foot-d { columns: 2; column-gap: 1.5rem; }
+.foot-cv { margin-top: 0.4rem; }
+.foot .foot-cv a, .foot .reach a { min-height: 2.75rem; }
+.foot-cv .icon { width: 1.35rem; height: 1.35rem; }
+.foot-end { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 2rem; margin-top: clamp(2.5rem, 5vw, 4.5rem); padding-top: 1rem; border-top: 1px solid var(--rule); }
+.foot-end > p { margin-right: auto; max-width: 50em; }
+
+/* ---------- Page transition ---------- */
+.curtain { position: fixed; inset: 0; z-index: 80; overflow: hidden; display: grid; place-items: center; }
+.curtain[hidden] { display: none; }
+.curtain canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.curtain p { position: relative; font: 900 var(--h1) / 1.08 var(--display); letter-spacing: -0.035em; text-align: center; padding: 0 var(--pad); max-width: 16em; text-wrap: balance; }
+
+/* ---------- Loader: the monogram, once per visit ---------- */
+.loader { display: none; }
+html.intro .loader { position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; background: var(--ground); animation: loader-out 0.3s ease-in 0.7s both; pointer-events: none; }
+.loader .mark { width: min(30vw, 9rem); height: auto; animation: loader-mark 0.6s var(--ease) both; }
+/* The home page has its own opening: the photo and the letters of the name. */
+html.intro [data-page='home'] .loader { display: none; }
+@keyframes loader-mark { from { clip-path: circle(0 at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
+@keyframes loader-out { to { opacity: 0; visibility: hidden; } }
+
+/* ---------- Pointer label ---------- */
+.cursor { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; }
+.cursor span { display: block; padding: 0.5em 0.95em; border-radius: 2em; background: var(--cta); color: var(--on-cta); font-weight: 600; font-size: 0.8125rem; line-height: 1.2; white-space: nowrap; transform-origin: 0 0; scale: 0; transition: scale 0.3s var(--ease); }
+.cursor.on span { scale: 1; }
+
+@media (max-width: 1100px) { .foot-top { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 900px) { .bar-nav { display: none; } .burger { display: block; } .bar { --between: 0.6rem; } .theme { margin-right: 0; } }
+@media (max-width: 560px) { .foot-top { grid-template-columns: 1fr; } .foot .foot-id .mark { height: 3.2rem; } }
+@media (max-width: 460px) { .bar .brand span { display: none; } }
